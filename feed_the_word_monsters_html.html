@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feed the Word Monsters!</title>
+    <!-- Tailwind CSS for rich, responsive layouts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for playful, child-friendly typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Lexend:wght@300..800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+        }
+        .title-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+        
+        /* Custom Keyframe Animations for Playful Interaction */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.05); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        @keyframes pop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 4s ease-in-out infinite;
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        .animate-pop {
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .pulse-ring::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            border: 4px dashed #6366f1;
+            animation: pulse-ring 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100 min-h-screen flex flex-col justify-between overflow-x-hidden p-4 md:p-6 select-none">
+
+    <!-- Header Section (Always Visible) -->
+    <header class="w-full max-w-5xl mx-auto flex justify-between items-center bg-white/70 backdrop-blur-md px-6 py-4 rounded-2xl shadow-sm border border-white/40 mb-6">
+        <div class="flex items-center gap-3">
+            <span class="text-3xl md:text-4xl animate-bounce-slow">👾</span>
+            <h1 class="title-font text-2xl md:text-3xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">Word Monsters!</h1>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <!-- Audio Toggle button -->
+            <button id="sound-toggle" class="p-3 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-all border border-indigo-200 text-xl flex items-center justify-center shadow-sm" title="Toggle Sound">
+                🔊
+            </button>
+            <button id="reset-btn" class="hidden px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl transition-all border border-rose-200 text-sm md:text-base flex items-center justify-center shadow-sm">
+                🔄 Reset
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Game Container -->
+    <main class="flex-1 w-full max-w-5xl mx-auto flex flex-col justify-center items-center">
+        
+        <!-- Screen 1: Start Screen -->
+        <div id="start-screen" class="w-full max-w-2xl bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-indigo-50/50 flex flex-col items-center text-center animate-pop">
+            <span class="bg-indigo-50 text-indigo-600 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider mb-4">English grammar game</span>
+            <h2 class="title-font text-4xl md:text-5xl font-extrabold text-slate-800 mb-4">Feed the Word Monsters!</h2>
+            <p class="text-slate-600 text-base md:text-lg mb-8 max-w-md">The monsters are super hungry for words! Read the sentences, check the underlined word, and feed it to the correct monster!</p>
+            
+            <!-- Monster Avatars -->
+            <div class="flex justify-center gap-6 mb-12">
+                <div class="flex flex-col items-center">
+                    <span class="text-6xl animate-bounce-slow" style="animation-delay: 0ms;">🤖</span>
+                    <span class="text-xs font-bold text-slate-400 mt-2 uppercase tracking-wide">Noun</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-6xl animate-bounce-slow" style="animation-delay: 200ms;">🐙</span>
+                    <span class="text-xs font-bold text-slate-400 mt-2 uppercase tracking-wide">Verb</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-6xl animate-bounce-slow" style="animation-delay: 400ms;">👾</span>
+                    <span class="text-xs font-bold text-slate-400 mt-2 uppercase tracking-wide">Adjective</span>
+                </div>
+            </div>
+            
+            <!-- Level Selection Container -->
+            <div class="mb-10 w-full max-w-md">
+                <h3 class="text-sm font-extrabold text-slate-500 mb-3 uppercase tracking-widest text-center">Choose Your Level</h3>
+                <div class="grid grid-cols-3 gap-3">
+                    <button data-level="1" class="level-btn py-3 px-1 rounded-2xl font-bold border-2 border-indigo-500 bg-indigo-500 text-white transition-all transform hover:scale-105 shadow-md">
+                        <div class="text-lg">⭐</div>
+                        <div class="text-sm font-black">Easy</div>
+                    </button>
+                    <button data-level="2" class="level-btn py-3 px-1 rounded-2xl font-bold border-2 border-indigo-100 bg-white text-indigo-600 hover:border-indigo-400 transition-all transform hover:scale-105 shadow-sm">
+                        <div class="text-lg">⭐⭐</div>
+                        <div class="text-sm font-black">Medium</div>
+                    </button>
+                    <button data-level="3" class="level-btn py-3 px-1 rounded-2xl font-bold border-2 border-indigo-100 bg-white text-indigo-600 hover:border-indigo-400 transition-all transform hover:scale-105 shadow-sm">
+                        <div class="text-lg">⭐⭐⭐</div>
+                        <div class="text-sm font-black">Hard</div>
+                    </button>
+                </div>
+            </div>
+
+            <button id="start-btn" class="group relative inline-flex items-center justify-center px-12 py-5 text-2xl font-bold text-white bg-indigo-500 rounded-full overflow-hidden hover:bg-indigo-600 transition-all transform hover:scale-105 active:scale-95 shadow-xl border-b-4 border-indigo-700">
+                ▶️ Play Now!
+            </button>
+        </div>
+
+        <!-- Screen 2: Game Screen -->
+        <div id="game-screen" class="hidden w-full flex flex-col items-center animate-pop">
+            
+            <!-- Level and Progress Header -->
+            <div class="w-full flex justify-between items-center mb-6">
+                <div class="bg-indigo-500 text-white px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase shadow-sm">
+                    Level: <span id="display-level-name">Grade 1</span>
+                </div>
+                
+                <!-- Score Counter / Bubble Tracker -->
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold text-slate-500">Progress:</span>
+                    <div class="flex gap-1.5" id="dots-container">
+                        <!-- Tiny visual dots indicating win progression -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sentence / Question Card -->
+            <div class="w-full bg-white rounded-3xl p-8 md:p-12 shadow-md border border-slate-100 flex flex-col justify-center items-center mb-10 relative">
+                
+                <!-- Audio speech button inside sentence box -->
+                <button id="speak-btn" class="absolute top-4 right-4 p-3 text-indigo-500 hover:text-indigo-700 hover:bg-indigo-50 rounded-full transition-colors text-2xl shadow-sm border border-indigo-50" aria-label="Read sentence aloud">
+                    🔊
+                </button>
+
+                <!-- Indicator instruction text -->
+                <div class="text-xs font-bold uppercase tracking-widest text-indigo-500 mb-4 bg-indigo-50 px-3 py-1 rounded-full">
+                    Find the Underlined Word
+                </div>
+                
+                <!-- Large, bold, responsive text representing target sentence -->
+                <div id="word-display" class="text-3xl md:text-5xl leading-relaxed md:leading-normal font-bold text-slate-800 tracking-tight text-center max-w-3xl my-4">
+                    The <u class="decoration-indigo-500 decoration-4 underline-offset-8 text-indigo-700">word</u> is here.
+                </div>
+            </div>
+
+            <!-- Interaction / Feeding Area -->
+            <div class="w-full">
+                <h3 class="text-sm font-extrabold text-slate-500 mb-6 uppercase tracking-widest text-center">Feed the matching monster!</h3>
+                
+                <!-- 3 Monster feeding columns/buttons -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- NOUN Monster -->
+                    <button class="monster-btn group bg-emerald-50 hover:bg-emerald-100/80 p-6 rounded-3xl border-4 border-emerald-400/50 shadow-md flex flex-col items-center transition-all duration-300 transform hover:-translate-y-2 active:scale-95 text-center relative overflow-hidden" data-type="noun">
+                        <div class="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent pointer-events-none"></div>
+                        <div class="text-7xl mb-4 transform group-hover:scale-110 transition-transform">🤖</div>
+                        <span class="title-font text-2xl font-black text-emerald-800 mb-1">Noun Monster</span>
+                    </button>
+                    
+                    <!-- VERB Monster -->
+                    <button class="monster-btn group bg-amber-50 hover:bg-amber-100/80 p-6 rounded-3xl border-4 border-amber-400/50 shadow-md flex flex-col items-center transition-all duration-300 transform hover:-translate-y-2 active:scale-95 text-center relative overflow-hidden" data-type="verb">
+                        <div class="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent pointer-events-none"></div>
+                        <div class="text-7xl mb-4 transform group-hover:scale-110 transition-transform">🐙</div>
+                        <span class="title-font text-2xl font-black text-amber-800 mb-1">Verb Monster</span>
+                    </button>
+                    
+                    <!-- ADJECTIVE Monster -->
+                    <button class="monster-btn group bg-fuchsia-50 hover:bg-fuchsia-100/80 p-6 rounded-3xl border-4 border-fuchsia-400/50 shadow-md flex flex-col items-center transition-all duration-300 transform hover:-translate-y-2 active:scale-95 text-center relative overflow-hidden" data-type="adjective">
+                        <div class="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent pointer-events-none"></div>
+                        <div class="text-7xl mb-4 transform group-hover:scale-110 transition-transform">👾</div>
+                        <span class="title-font text-2xl font-black text-fuchsia-800 mb-1">Adjective Monster</span>
+                    </button>
+                    
+                </div>
+            </div>
+
+            <!-- Pop-up overlay feedback message (Inside the flow but animated) -->
+            <div id="feedback-container" class="mt-8 opacity-0 h-16 flex items-center justify-center transition-opacity duration-300 pointer-events-none">
+                <span id="feedback-text" class="text-3xl font-bold"></span>
+            </div>
+        </div>
+
+        <!-- Screen 3: Win / Celebration Screen -->
+        <div id="win-screen" class="hidden w-full max-w-xl bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-yellow-200 text-center animate-pop flex flex-col items-center">
+            <span class="text-8xl mb-6 animate-bounce-slow">🏆</span>
+            <h2 class="title-font text-4xl md:text-5xl font-black text-indigo-600 mb-4">Incredible Job!</h2>
+            <p id="win-subtext" class="text-slate-600 text-lg mb-8">You fed the monsters all their favorite words! They are full and happy!</p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 w-full justify-center">
+                <button id="level-up-btn" class="hidden px-8 py-4 bg-indigo-500 hover:bg-indigo-600 text-white font-bold rounded-2xl transition-all transform hover:scale-105 active:scale-95 shadow-md">
+                    Next Level 🚀
+                </button>
+                <button id="restart-btn" class="px-8 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition-all transform hover:scale-105 active:scale-95 shadow-sm border border-slate-200">
+                    Play Again 🔄
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer credit/branding -->
+    <footer class="w-full text-center text-slate-400 text-xs mt-8 pb-4">
+        Designed for energetic learners • Free of track-backs • Clean Educational Content
+    </footer>
+
+    <script>
+        // Full Dataset
+        const LEVEL_DATA = {
+            1: [ // Grade 1
+                { sentence: "The cat is sleeping.", word: "cat", type: "noun" },
+                { sentence: "I see a big dog.", word: "dog", type: "noun" },
+                { sentence: "We play in the park.", word: "park", type: "noun" },
+                { sentence: "She has a red hat.", word: "hat", type: "noun" },
+                { sentence: "I can run very fast.", word: "run", type: "verb" },
+                { sentence: "The frogs jump high.", word: "jump", type: "verb" },
+                { sentence: "Please sit on the rug.", word: "sit", type: "verb" },
+                { sentence: "We sing a happy song.", word: "sing", type: "verb" },
+                { sentence: "The apple is red.", word: "red", type: "adjective" },
+                { sentence: "I have a small bug.", word: "small", type: "adjective" },
+                { sentence: "Look at the happy pig.", word: "happy", type: "adjective" },
+                { sentence: "The sun is hot.", word: "hot", type: "adjective" }
+            ],
+            2: [ // Grade 2
+                { sentence: "The clever fox hid in the bush.", word: "fox", type: "noun" },
+                { sentence: "My sister baked cookies.", word: "cookies", type: "noun" },
+                { sentence: "The rocket zoomed into space.", word: "space", type: "noun" },
+                { sentence: "We watched the silly clown.", word: "clown", type: "noun" },
+                { sentence: "The monkey climbed the tall tree.", word: "climbed", type: "verb" },
+                { sentence: "She quickly grabbed her backpack.", word: "grabbed", type: "verb" },
+                { sentence: "The baby cried loudly.", word: "cried", type: "verb" },
+                { sentence: "They built a giant sandcastle.", word: "built", type: "verb" },
+                { sentence: "A beautiful butterfly flew by.", word: "beautiful", type: "adjective" },
+                { sentence: "He wore a shiny new cape.", word: "shiny", type: "adjective" },
+                { sentence: "The hungry bear ate the berries.", word: "hungry", type: "adjective" },
+                { sentence: "We found a smooth rock.", word: "smooth", type: "adjective" }
+            ],
+            3: [ // Grade 3
+                { sentence: "The ancient castle stood on a hill.", word: "castle", type: "noun" },
+                { sentence: "The brave astronaut floated in zero gravity.", word: "astronaut", type: "noun" },
+                { sentence: "A sudden thunderstorm surprised us.", word: "thunderstorm", type: "noun" },
+                { sentence: "The talented musician played the violin.", word: "musician", type: "noun" },
+                { sentence: "The swift river flows down the mountain.", word: "flows", type: "verb" },
+                { sentence: "She carefully investigated the mysterious footprint.", word: "investigated", type: "verb" },
+                { sentence: "The crowd cheered for the winning team.", word: "cheered", type: "verb" },
+                { sentence: "He calculated the answer to the math problem.", word: "calculated", type: "verb" },
+                { sentence: "The enormous elephant trumpeted loudly.", word: "enormous", type: "adjective" },
+                { sentence: "She wore a spectacular dress to the party.", word: "spectacular", type: "adjective" },
+                { sentence: "The freezing wind blew across the plains.", word: "freezing", type: "adjective" },
+                { sentence: "A terrifying roar echoed in the cave.", word: "terrifying", type: "adjective" }
+            ]
+        };
+
+        const WIN_SCORE = 8; // Number of correct feeds needed to complete a level
+
+        // State variables
+        let score = 0;
+        let currentLevel = 1;
+        let currentWordObj = null;
+        let soundEnabled = true;
+        let isTransitioning = false;
+        let synth = window.speechSynthesis;
+        let currentLevelBank = [];
+
+        // DOM elements
+        const screens = {
+            start: document.getElementById('start-screen'),
+            game: document.getElementById('game-screen'),
+            win: document.getElementById('win-screen')
+        };
+        const wordDisplay = document.getElementById('word-display');
+        const displayLevelName = document.getElementById('display-level-name');
+        const dotsContainer = document.getElementById('dots-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackText = document.getElementById('feedback-text');
+        const monsterBtns = document.querySelectorAll('.monster-btn');
+        const levelBtns = document.querySelectorAll('.level-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const soundToggle = document.getElementById('sound-toggle');
+        const levelUpBtn = document.getElementById('level-up-btn');
+
+        // Web Audio Synthesizer to guarantee zero-lag, asset-free sounds
+        const playSynthSound = (type) => {
+            if (!soundEnabled) return;
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioContext();
+                
+                if (type === 'correct') {
+                    // High cheerful chime
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15); // A5
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
+                    
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.3);
+                } else if (type === 'incorrect') {
+                    // Friendly cartoonish low buzzer sound
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.frequency.setValueAtTime(150, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(100, ctx.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.25);
+                    
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.25);
+                } else if (type === 'win') {
+                    // Little victory melody (C5, E5, G5, C6)
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, index) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        
+                        osc.frequency.setValueAtTime(freq, ctx.currentTime + index * 0.1);
+                        gain.gain.setValueAtTime(0.1, ctx.currentTime + index * 0.1);
+                        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + index * 0.1 + 0.25);
+                        
+                        osc.start(ctx.currentTime + index * 0.1);
+                        osc.stop(ctx.currentTime + index * 0.1 + 0.25);
+                    });
+                }
+            } catch (e) {
+                console.log("Audio not supported yet.");
+            }
+        };
+
+        // Reads the sentence using text to speech
+        const speakSentence = (text) => {
+            if (!soundEnabled || !synth) return;
+            synth.cancel(); // Cancel active speech
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.85; // Natural child-friendly slow speed
+            synth.speak(utterance);
+        };
+
+        // Render progression bubbles
+        const renderProgressDots = () => {
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < WIN_SCORE; i++) {
+                const dot = document.createElement('div');
+                dot.className = `w-4 h-4 rounded-full border transition-all duration-300 ${
+                    i < score 
+                        ? 'bg-gradient-to-r from-emerald-400 to-teal-500 border-emerald-500 scale-110 shadow-sm' 
+                        : 'bg-slate-100 border-slate-300'
+                }`;
+                dotsContainer.appendChild(dot);
+            }
+        };
+
+        // Choose a random question avoiding immediate duplicates
+        const pickNewWord = () => {
+            if (currentLevelBank.length === 0) {
+                // Clone array to allow popping without destructive mutation of global level data
+                currentLevelBank = [...LEVEL_DATA[currentLevel]];
+            }
+            
+            // Draw a random index
+            const randomIndex = Math.floor(Math.random() * currentLevelBank.length);
+            const nextWord = currentLevelBank[randomIndex];
+            currentLevelBank.splice(randomIndex, 1); // Extract so it won't repeat immediately
+
+            currentWordObj = nextWord;
+            
+            // Format sentence highlighting/underlining target word
+            // Using a word boundary search regex
+            const regex = new RegExp(`\\b(${currentWordObj.word})\\b`, 'i');
+            const formattedSentence = currentWordObj.sentence.replace(
+                regex, 
+                `<u class="decoration-indigo-500 decoration-4 underline-offset-8 text-indigo-700 font-extrabold cursor-pointer hover:text-indigo-900">$1</u>`
+            );
+            
+            wordDisplay.innerHTML = formattedSentence;
+            wordDisplay.className = "text-3xl md:text-5xl leading-relaxed md:leading-normal font-bold text-slate-800 tracking-tight text-center max-w-3xl my-4";
+            
+            // Reset state of UI elements
+            monsterBtns.forEach(btn => {
+                btn.classList.remove('opacity-40', 'grayscale', 'pointer-events-none');
+            });
+            
+            feedbackContainer.classList.remove('opacity-100');
+            feedbackContainer.classList.add('opacity-0');
+            
+            isTransitioning = false;
+
+            // Automatically read sentence when transition ends
+            if (soundEnabled) {
+                setTimeout(() => speakSentence(currentWordObj.sentence), 400);
+            }
+        };
+
+        // Transition Screen Helper
+        const switchScreen = (activeScreenKey) => {
+            Object.keys(screens).forEach(key => {
+                if (key === activeScreenKey) {
+                    screens[key].classList.remove('hidden');
+                } else {
+                    screens[key].classList.add('hidden');
+                }
+            });
+
+            // Adjust reset button visibility
+            if (activeScreenKey === 'game') {
+                resetBtn.classList.remove('hidden');
+            } else {
+                resetBtn.classList.add('hidden');
+            }
+        };
+
+        // Initiates a selected level
+        const startGame = () => {
+            score = 0;
+            currentLevelBank = []; // Empty pool to trigger fresh load
+            displayLevelName.textContent = `Grade ${currentLevel}`;
+            
+            renderProgressDots();
+            switchScreen('game');
+            pickNewWord();
+        };
+
+        // Handles correctness validation when a monster is clicked
+        const handleGuess = (guessedType, btnElement) => {
+            if (isTransitioning) return;
+            
+            if (guessedType === currentWordObj.type) {
+                // Correct Answer
+                isTransitioning = true;
+                playSynthSound('correct');
+                score++;
+                renderProgressDots();
+
+                // Highlight word green
+                wordDisplay.className = "text-3xl md:text-5xl leading-relaxed md:leading-normal font-bold text-emerald-500 tracking-tight text-center max-w-3xl my-4 scale-105 transition-all duration-300";
+                const uTag = wordDisplay.querySelector('u');
+                if (uTag) {
+                    uTag.className = "text-emerald-600 decoration-emerald-500 decoration-4 underline-offset-8 font-extrabold";
+                }
+
+                // Visual monster munching animation on clicked button
+                btnElement.classList.add('animate-shake');
+                
+                feedbackContainer.classList.remove('opacity-0');
+                feedbackContainer.classList.add('opacity-100');
+                feedbackText.className = "text-2xl md:text-3xl font-bold text-emerald-500 flex items-center gap-2 animate-pop";
+                
+                // Fun custom feedback strings
+                const funCorrectText = [
+                    "⭐ Nom nom! Yummy! ⭐",
+                    "⭐ Mmm! Delicious word! ⭐",
+                    "⭐ Oh yeah! Correct! ⭐",
+                    "⭐ Monster is happy! ⭐"
+                ];
+                feedbackText.innerHTML = funCorrectText[Math.floor(Math.random() * funCorrectText.length)];
+
+                // Dim wrong monsters
+                monsterBtns.forEach(btn => {
+                    if (btn !== btnElement) {
+                        btn.classList.add('opacity-40', 'grayscale');
+                    }
+                });
+
+                // Set timer to trigger next sequence or level win
+                setTimeout(() => {
+                    btnElement.classList.remove('animate-shake');
+                    if (score >= WIN_SCORE) {
+                        handleWinLevel();
+                    } else {
+                        pickNewWord();
+                    }
+                }, 1600);
+
+            } else {
+                // Incorrect Answer
+                playSynthSound('incorrect');
+                btnElement.classList.add('animate-shake');
+                
+                // Dim this specific incorrect choice temporarily
+                btnElement.classList.add('opacity-40', 'grayscale', 'pointer-events-none');
+                
+                feedbackContainer.classList.remove('opacity-0');
+                feedbackContainer.classList.add('opacity-100');
+                feedbackText.className = "text-2xl font-bold text-rose-500 flex items-center gap-2 animate-pop";
+                feedbackText.innerHTML = "❌ Oops! He hates that word! ❌";
+
+                setTimeout(() => {
+                    btnElement.classList.remove('animate-shake');
+                }, 400);
+            }
+        };
+
+        // Handles level completion
+        const handleWinLevel = () => {
+            playSynthSound('win');
+            switchScreen('win');
+            
+            const winSubtext = document.getElementById('win-subtext');
+            if (currentLevel < 3) {
+                levelUpBtn.classList.remove('hidden');
+                winSubtext.textContent = `Excellent work! You completed Level ${currentLevel}! Are you ready for Level ${currentLevel + 1}?`;
+            } else {
+                levelUpBtn.classList.add('hidden');
+                winSubtext.textContent = "Hooray! You mastered Grade 1, 2, and 3 Word Monsters! You are a brilliant grammarian!";
+            }
+        };
+
+        // Set up event listeners
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            switchScreen('start');
+        });
+        
+        levelUpBtn.addEventListener('click', () => {
+            if (currentLevel < 3) {
+                currentLevel++;
+                
+                // Sync Level selection UI active state
+                levelBtns.forEach(b => {
+                    b.classList.remove('bg-indigo-500', 'text-white', 'border-indigo-500');
+                    b.classList.add('bg-white', 'text-indigo-600', 'border-indigo-100');
+                });
+                const targetBtn = document.querySelector(`.level-btn[data-level="${currentLevel}"]`);
+                if (targetBtn) {
+                    targetBtn.classList.remove('bg-white', 'text-indigo-600', 'border-indigo-100');
+                    targetBtn.classList.add('bg-indigo-500', 'text-white', 'border-indigo-500');
+                }
+
+                startGame();
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            switchScreen('start');
+        });
+
+        // Speak aloud text-to-speech triggers
+        document.getElementById('speak-btn').addEventListener('click', () => {
+            if (currentWordObj) speakSentence(currentWordObj.sentence);
+        });
+
+        // Listeners for monster selection buttons
+        monsterBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const type = e.currentTarget.dataset.type;
+                handleGuess(type, e.currentTarget);
+            });
+        });
+
+        // Level buttons navigation logic on start screen
+        levelBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                levelBtns.forEach(b => {
+                    b.classList.remove('bg-indigo-500', 'text-white', 'border-indigo-500');
+                    b.classList.add('bg-white', 'text-indigo-600', 'border-indigo-100');
+                });
+                
+                const target = e.currentTarget;
+                target.classList.remove('bg-white', 'text-indigo-600', 'border-indigo-100');
+                target.classList.add('bg-indigo-500', 'text-white', 'border-indigo-500');
+                
+                currentLevel = parseInt(target.dataset.level);
+                
+                // Play responsive click noise
+                playSynthSound('correct');
+            });
+        });
+
+        // Audio toggle event listener
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                soundToggle.textContent = '🔊';
+                soundToggle.classList.remove('bg-rose-50', 'text-rose-600', 'border-rose-200');
+                soundToggle.classList.add('bg-indigo-50', 'text-indigo-600', 'border-indigo-200');
+                playSynthSound('correct');
+            } else {
+                soundToggle.textContent = '🔇';
+                soundToggle.classList.remove('bg-indigo-50', 'text-indigo-600', 'border-indigo-200');
+                soundToggle.classList.add('bg-rose-50', 'text-rose-600', 'border-rose-200');
+                if (synth) synth.cancel();
+            }
+        });
+    </script>
+</body>
+</html>
